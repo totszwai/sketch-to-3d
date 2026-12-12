@@ -1,0 +1,12 @@
+numpy
+scipy
+scikit-image
+pillow
+opencv-python-headless
+trimesh
+xatlas
+fast-simplification
+rembg
+onnxruntime
+transformers
+torch
