@@ -4,36 +4,6 @@
 
 An agent skill that turns several drawn views of a character (front, sides, back, and ideally the four 3/4 diagonals) into a textured GLB, and tells you with numbers how good it is.
 
-Eric and Arty made this together.
-
-## How we got here
-
-We wanted a 3D Beatrix, Eric's VTuber singer, built from her character sketches.
-
-The usual tools let us down. Tripo, working from a single image, slimmed her body and flattened her face. Tripo's multiview mode, the one that might have helped, was behind a paywall. Hunyuan3D-2mv took all four views and mangled her ("what did Hunyuan3D do to our Beatrix"). Then Arty tried building her in Blender the "proper" way, by typing in shape coordinates. She came out so blocky that Eric compared her to MS Paint and couldn't stop laughing.
-
-Then Eric had an idea in the shower. Blender was made for humans, not for agents, so stop using it the normal way. Think of Tesla FSD: it builds accurate depth from plain 2D camera video. So feed all four sides of the drawing to a depth estimator and gather the points into one model. And make the sketches simpler, so the depth tool has an easier time.
-
-It worked. It was the first model that actually looked like her drawings, with her real proportions. This repo is that prototype, cleaned up into one script that any agent can run.
-
-What we learned on the way:
-
-- **Clay views make better geometry.** A simplified, untextured grey version of each view gives much cleaner depth than the detailed art. We use the clay views for shape and the detailed art only for colour.
-- **Mind the mirror.** At first our side cameras were mirrored. The convention is spelled out below; check which way the nose points.
-- **Drawings don't agree with themselves.** Front and back never have quite the same leg spacing, so we warp each opposite view onto its partner row by row before fusing.
-- **Judge with numbers, not screenshots.** Looking at renders burns time and tokens. Every run prints silhouette and depth scores, and there's a ground-truth benchmark.
-
-### What still needs work
-
-We'd rather be honest about this:
-
-- The face is still fairly flat. A 4x head-crop depth pass adds some relief, but not enough.
-- Braids and other fine hair are only painted on, not modelled.
-- There's a hole or cap artefact at the top of the head when there's no view from above. An optional pitched view is supported but hasn't been tested on real art yet.
-- Ridges on the back, and with only four views, thin fins of leftover volume between the arms and the body. The 3/4 diagonals should fix most of that.
-- Hair colour smears onto the cheek at 3/4 angles, and there's a texture seam at the back of the belt.
-- Side views' depth is the weakest (highest depth rmse), especially around arms held away from the body.
-
 ## How it works
 
 1. **Masks and depth per view.** We use rembg for masks and Depth Anything V2 for relative depth, both cached per image and model.
@@ -107,10 +77,43 @@ Every run prints, and saves in `scores.json`:
 
 **Ground-truth benchmark:** `--bench body.glb` renders a known mesh (GLB or OBJ, Y up, facing +Z, for example an MPFB/MakeHuman base body) from the settings' cameras, or from 8 cameras around if none are set. It runs the pipeline on those renders and reports Chamfer and Hausdorff distance in mm, overall and for lower legs, upper legs, hips, torso and head.
 
-Our first numbers:
+Numbers:
 
 - MPFB base body, 8 views, Small depth model: Chamfer **7.0 mm** at full quality (6–8 mm in every band) and 15 mm with `--quick`. Hausdorff is still large (about 18 cm) because of stray fins around the arms held out in the A-pose.
-- Beatrix, 4 clay views, full quality: silhouette IoU 0.94 front and 0.89 side, against 0.90 and 0.85 for the original prototype on the same metric.
+- 4 clay views, full quality: silhouette IoU 0.94 front and 0.89 side, against 0.90 and 0.85 for the original prototype on the same metric.
+
+## How this skill came to be
+
+We wanted a 3D humanoid Blender model, built from the character sketches.
+
+Tripo, working from a single image, slimmed her body and flattened her face. Tripo's multiview mode, the one that might have helped, was behind a paywall.
+Hunyuan3D-2mv took all four views and mangled her entirely.
+Then the agent (good job Arty!) tried building the model in Blender the "proper" way... and the model came out so bad that it looks like it came straight out of MS Paint and couldn't stop laughing. LOL
+
+Then I had an idea in shower. Blender was made for humans, not for agents, so we should stop using it the normal way.
+I discussed with the agent and throw in the idea that Tesla FSD builds accurate depth map from plain 2D video frames.
+If we feed the sketches to a depth estimator and we could technically combine them into one model.
+Then I suggested to refine the sketches to be simpler, so the depth tool has higher accuracy in estimating depth.
+
+It worked. It was the first model that actually looked like her drawings, with her real proportions.
+
+What the agent learned on the way:
+
+- **Clay views make better geometry.** A simplified, untextured grey version of each view gives much cleaner depth than the detailed art. We use the clay views for shape and the detailed art only for colour.
+- **Mind the mirror.** At first our side cameras were mirrored. The convention is spelled out below; check which way the nose points.
+- **Drawings don't agree with themselves.** Front and back never have quite the same leg spacing, so we warp each opposite view onto its partner row by row before fusing.
+- **Judge with numbers, not screenshots.** Looking at renders burns time and tokens. Every run prints silhouette and depth scores, and there's a ground-truth benchmark.
+
+What still needs work:
+
+- The face is still fairly flat. A 4x head-crop depth pass adds some relief, but not enough.
+- Fine hair are only painted on, not modelled.
+- There's a hole or cap artefact at the top of the head when there's no view from above. An optional pitched view is supported but hasn't been tested on real art yet.
+- Ridges on the back, and with only four views, thin fins of leftover volume between the arms and the body. The 3/4 diagonals should fix most of that.
+- Hair colour smears onto the cheek at 3/4 angles, and there's a texture seam at the back of the belt.
+- Side views' depth is the weakest (highest depth rmse), especially around arms held away from the body.
+
+After thoughts, this technique is not really meant for creating humanoid 3D model per-se, but helps agent to turn any arbitrary 2D sketches into much more accurate 3D models.
 
 ## Licenses
 
