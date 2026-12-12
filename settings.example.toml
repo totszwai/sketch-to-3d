@@ -1,0 +1,50 @@
+# sketch-to-3d settings. Paths are relative to this file.
+# Conventions: the character faces the front camera; yaw = how far the camera has orbited from the
+# front toward the CHARACTER'S left (0 front, 90 her left side = nose points to image-left,
+# 180 back, 270 her right side). pitch > 0 = camera slightly above, looking down. Same scale in every view.
+
+height_m = 1.65          # only sets units; use sketch-to-ground-truth for real-world scale
+voxel_mm = 3             # --quick uses 8
+depth_model = "depth-anything/Depth-Anything-V2-Small-hf"   # Apache-2.0. Base/Large are CC-BY-NC (non-commercial)
+mask_model = "isnet-general-use"                            # any rembg model name
+target_faces = 160000
+texture_size = 4096
+refine_iters = 2         # consensus passes
+trunc_mm = 20            # fusion band
+carve_votes = 2          # space is carved only where this many views see past it (1 over-carves arms)
+min_iou = 0.85           # views whose silhouette disagrees with the others below this are dropped
+face_relief = true       # extra depth pass on an upscaled head crop of the yaw-0 view
+out = "out"
+
+# image = simplified clay/greyscale version (geometry), texture = detailed art (colour only).
+[[view]]
+name = "front"
+image = "views/front_clay.jpg"
+texture = "views/front_raw.jpg"
+yaw = 0
+
+[[view]]
+name = "left"
+image = "views/left_clay.jpg"
+texture = "views/left_raw.jpg"
+yaw = 90
+
+[[view]]
+name = "back"
+image = "views/back_clay.jpg"
+texture = "views/back_raw.jpg"
+yaw = 180
+
+[[view]]
+name = "right"
+image = "views/right_clay.jpg"
+texture = "views/right_raw.jpg"
+yaw = 270
+
+# Diagonals and a top-ish view work the same way, e.g.:
+# [[view]]
+# name = "front_left"
+# image = "views/front_left_clay.jpg"
+# texture = "views/front_left_raw.jpg"
+# yaw = 45
+# pitch = 0
